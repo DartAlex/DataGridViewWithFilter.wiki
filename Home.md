@@ -6,7 +6,7 @@
 
 2) Add in using: `using DataGridWithFilter;`
 
-3) Add demo code in Load_Form:
+3) Add demo code in form_load:
 
     private void Form1_Load(object sender, EventArgs e)
         {
