@@ -263,7 +263,7 @@ Class1:
                 }
             }
             
-            // Filtering
+            // Sorting
             try
             {
                 CheckListSort = CheckList.OrderBy(x => Int32.Parse(x.valueName)).ToList();
