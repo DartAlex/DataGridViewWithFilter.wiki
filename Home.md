@@ -57,18 +57,18 @@ Class1:
 
     public class DataGridViewWithFilter : DataGridView
     {
-        // Remember checkboxes filter
         List<FilterStatus> Filter = new List<FilterStatus>();
-        // Line filter
-        string StrFilter = "";
-        // The items in the interface
         TextBox textBoxCtrl = new TextBox();
         CheckedListBox CheckCtrl = new CheckedListBox();
         Button ApplyButtonCtrl = new Button();
         Button ClearFilterCtrl = new Button();
         ToolStripDropDown popup = new ToolStripDropDown();
 
-        // Current cell index
+        string StrFilter = "";
+        string ButtonCtrlText = "Apply";
+        string ClearFilterCtrlText = "Clear filters";
+        string CheckCtrlAllText = "All";
+
         private int columnIndex { get; set; }
 
         protected override void OnColumnAdded(DataGridViewColumnEventArgs e)
@@ -79,11 +79,10 @@ Class1:
             base.OnColumnAdded(e);
         }
 
-        // Event filtering buttons
         void header_FilterButtonClicked(object sender, ColumnFilterClickedEventArg e)
         {
-            int widthTool = GetWhithColumn(e.ColumnIndex) + 70;
-            if (widthTool < 50) widthTool = 50;
+            int widthTool = GetWhithColumn(e.ColumnIndex) + 50;
+            if (widthTool < 110) widthTool = 110;
 
             columnIndex = e.ColumnIndex;
 
@@ -94,22 +93,21 @@ Class1:
             textBoxCtrl.TextChanged -= textBoxCtrl_TextChanged;
             textBoxCtrl.TextChanged += textBoxCtrl_TextChanged;
 
-
             CheckCtrl.ItemCheck -= CheckCtrl_ItemCheck;
             CheckCtrl.ItemCheck += CheckCtrl_ItemCheck;
             CheckCtrl.CheckOnClick = true;
 
             GetChkFilter();
 
-            CheckCtrl.MaximumSize = new System.Drawing.Size(widthTool, GetHeightTable() - 100);
+            CheckCtrl.MaximumSize = new System.Drawing.Size(widthTool, GetHeightTable() - 120);
             CheckCtrl.Size = new System.Drawing.Size(widthTool, (CheckCtrl.Items.Count + 1) * 18);
 
-            ApplyButtonCtrl.Text = "Apply";
+            ApplyButtonCtrl.Text = ButtonCtrlText;
             ApplyButtonCtrl.Size = new System.Drawing.Size(widthTool, 30);
             ApplyButtonCtrl.Click -= ApplyButtonCtrl_Click;
             ApplyButtonCtrl.Click += ApplyButtonCtrl_Click;
 
-            ClearFilterCtrl.Text = "Clear filters";
+            ClearFilterCtrl.Text = ClearFilterCtrlText;
             ClearFilterCtrl.Size = new System.Drawing.Size(widthTool, 30);
             ClearFilterCtrl.Click -= ClearFilterCtrl_Click;
             ClearFilterCtrl.Click += ClearFilterCtrl_Click;
@@ -149,9 +147,9 @@ Class1:
             popup.Items.Add(host4);
 
             popup.Show(this, e.ButtonRectangle.X, e.ButtonRectangle.Bottom);
+            host2.Focus();
         }
 
-        // Check all
         void CheckCtrl_ItemCheck(object sender, ItemCheckEventArgs e)
         {
             if (e.Index == 0)
@@ -169,7 +167,6 @@ Class1:
             }
         }
 
-        // Clear filters
         void ClearFilterCtrl_Click(object sender, EventArgs e)
         {
             Filter.Clear();
@@ -178,13 +175,11 @@ Class1:
             popup.Close();
         }
 
-        // Event when changing the text in the TextBox
         void textBoxCtrl_TextChanged(object sender, EventArgs e)
         {
             (this.DataSource as DataTable).DefaultView.RowFilter = string.Format("[" + this.Columns[columnIndex].Name + "] LIKE '%{0}%'", textBoxCtrl.Text);
         }
 
-        // Event buttons apply
         void ApplyButtonCtrl_Click(object sender, EventArgs e)
         {
             StrFilter = "";
@@ -193,13 +188,11 @@ Class1:
             popup.Close();
         }
 
-        // Data from the selected column
         private List<string> GetDataColumns(int e)
         {
             List<string> ValueCellList = new List<string>();
             string Value;
 
-            // Search data column, excluding repetitions
             foreach (DataGridViewRow row in this.Rows)
             {
                 Value = row.Cells[e].Value.ToString();
@@ -209,19 +202,16 @@ Class1:
             return ValueCellList;
         }
 
-        // Height of the selected column
         private int GetHeightTable()
         {
             return this.Height;
         }
 
-        // Width of the selected column
         private int GetWhithColumn(int e)
         {
             return this.Columns[e].Width;
         }
 
-        // Save filtres
         private void SaveChkFilter()
         {
             string col = this.Columns[columnIndex].Name;
@@ -238,13 +228,11 @@ Class1:
             }
         }
 
-        // Loading CheckBoxList
         private void GetChkFilter()
         {
             List<FilterStatus> CheckList = new List<FilterStatus>();
             List<FilterStatus> CheckListSort = new List<FilterStatus>();
 
-            // Seach saving data
             foreach (FilterStatus val in Filter)
             {
                 if (this.Columns[columnIndex].Name == val.columnName)
@@ -253,7 +241,6 @@ Class1:
                 }
             }
 
-            // Seach data in table
             foreach (string ValueCell in GetDataColumns(columnIndex))
             {
                 int index = CheckList.FindIndex(item => item.valueName == ValueCell);
@@ -262,8 +249,7 @@ Class1:
                     CheckList.Add(new FilterStatus { valueName = ValueCell, check = true });
                 }
             }
-            
-            // Sorting
+
             try
             {
                 CheckListSort = CheckList.OrderBy(x => Int32.Parse(x.valueName)).ToList();
@@ -272,9 +258,8 @@ Class1:
             {
                 CheckListSort = CheckList.OrderBy(x => x.valueName).ToList();
             }
-            
-            // Add data in CheckBoxList
-            CheckCtrl.Items.Add("All", CheckState.Indeterminate);
+
+            CheckCtrl.Items.Add(CheckCtrlAllText, CheckState.Indeterminate);
             foreach (FilterStatus val in CheckListSort)
             {
                 if (val.check == true)
@@ -287,7 +272,6 @@ Class1:
                 }
             }
         }
-
         private void ApllyFilter()
         {
             foreach (FilterStatus val in Filter)
@@ -312,12 +296,22 @@ Class2:
 
     public class DataGridFilterHeader : DataGridViewColumnHeaderCell
     {
-        PushButtonState currentState = PushButtonState.Normal;
+        ComboBoxState currentState = ComboBoxState.Normal;
         Point cellLocation;
         Rectangle buttonRect;
 
         public event EventHandler<ColumnFilterClickedEventArg> FilterButtonClicked;
 
+        protected override void OnDataGridViewChanged()
+        {
+            try
+            {
+                Padding dropDownPadding = new Padding(0, 0, 20, 0);
+                this.Style.Padding = Padding.Add(this.InheritedStyle.Padding, dropDownPadding);
+            }
+            catch { }
+            base.OnDataGridViewChanged();
+        }
         protected override void Paint(Graphics graphics,
                                       Rectangle clipBounds,
                                       Rectangle cellBounds,
@@ -336,30 +330,22 @@ Class2:
                        formattedValue, errorText,
                        cellStyle, advancedBorderStyle, paintParts);
 
-            int width = 20; // 20 px
+            int width = 20;
             buttonRect = new Rectangle(cellBounds.X + cellBounds.Width - width, cellBounds.Y, width, cellBounds.Height);
-
             cellLocation = cellBounds.Location;
-            // to set image/ or some other properties to the filter button look at DrawButton overloads
-            ButtonRenderer.DrawButton(graphics,
-                                      buttonRect,
-                                      "V",
-                                      this.DataGridView.Font,
-                                      false,
-                                      currentState);
+            ComboBoxRenderer.DrawDropDownButton(graphics, buttonRect, currentState);
         }
-
         protected override void OnMouseDown(DataGridViewCellMouseEventArgs e)
         {
             if (this.IsMouseOverButton(e.Location))
-                currentState = PushButtonState.Pressed;
+                currentState = ComboBoxState.Pressed;
             base.OnMouseDown(e);
         }
         protected override void OnMouseUp(DataGridViewCellMouseEventArgs e)
         {
             if (this.IsMouseOverButton(e.Location))
             {
-                currentState = PushButtonState.Normal;
+                currentState = ComboBoxState.Normal;
                 this.OnFilterButtonClicked();
             }
             base.OnMouseUp(e);
@@ -377,7 +363,9 @@ Class2:
         protected virtual void OnFilterButtonClicked()
         {
             if (this.FilterButtonClicked != null)
+            {
                 this.FilterButtonClicked(this, new ColumnFilterClickedEventArg(this.ColumnIndex, this.buttonRect));
+            }
         }
     }
 
