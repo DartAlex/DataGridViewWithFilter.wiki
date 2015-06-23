@@ -46,8 +46,6 @@
 
 ![](https://habrastorage.org/files/038/69d/2fa/03869d2fae724b09b6f0d14dac7bda7d.png)
 
-![](https://habrastorage.org/files/9f7/6fb/383/9f76fb3836604a4d92d8b589680ad2b8.png)
-
 ## Using DataGridViewWithFilter without DataGridViewWithFilter.dll
 
 Add new four class:
