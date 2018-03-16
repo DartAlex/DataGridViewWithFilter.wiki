@@ -9,10 +9,7 @@
 3) Add demo code in form_load:
 
     private void Form1_Load(object sender, EventArgs e)
-
-
-        {
-            
+        {       
             this.Size = new Size(480, 480);
             
             DataGridViewWithFilter DG = new DataGridViewWithFilter();
