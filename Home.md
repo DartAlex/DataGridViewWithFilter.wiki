@@ -2,7 +2,7 @@
 
 ## Using the code
 
-1) Add the DataGridViewWithFilter.dll to your references;
+1) Add the DGVWF.dll to your references;
 
 2) Add in using: `using DataGridWithFilter;`
 
