@@ -4,7 +4,7 @@
 
 1) Add the DGVWF.dll to your references;
 
-2) Add in using: `using DataGridWithFilter;`
+2) Add in using: `using DGVWF;`
 
 3) Add demo code in form_load:
 
